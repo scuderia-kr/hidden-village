@@ -1265,7 +1265,9 @@ function update(dt) {
   current = null; let bd = 1e9;
   if (!dlg.open && !fade.on && !rep.open && !edit.on) for (const it of (room ? room.its : interacts)) { let d = Math.hypot(P.x - it.x, P.z - it.z); if (it.alt) { const d2 = Math.hypot(P.x - it.alt.x, P.z - it.alt.z); if (d2 < it.alt.r) d = Math.min(d, d2 * it.r / it.alt.r); } if (d < it.r && d < bd) { bd = d; current = it; } }
   // at a door, pushing toward the building walks in (no button needed)
-  if (current && current.enter && P.moving && !room) { const st = sites.find(q => !q.prop && q.its.some(k => k.e === current)); const dx = st ? st.x - P.x : 0, dz = st ? st.z - P.z : 0, dd = Math.hypot(dx, dz) || 1; pushT = st && (mx * dx + mz * dz) / dd > .6 ? pushT + dt : 0; if (pushT > .22) { pushT = 0; enterRoom(current.enter); } } else pushT = 0;
+  if (current && current.enter && P.moving && !room) { const st = sites.find(q => !q.prop && q.its.some(k => k.e === current)); const dx = st ? st.x - P.x : 0, dz = st ? st.z - P.z : 0, dd = Math.hypot(dx, dz) || 1; pushT = st && (mx * dx + mz * dz) / dd > .6 ? pushT + dt : 0; if (pushT > .22) { pushT = 0; enterRoom(current.enter); } }
+  else if (current && current.exit && P.moving && room && !fade.on) { pushT = mz > .6 ? pushT + dt : 0; if (pushT > .22) { pushT = 0; exitRoom(); } } // on the door mat, pushing out toward the door leaves
+  else pushT = 0;
   if (dlg.open && dlg.shown < dlg.text.length) { dlg.shown = Math.min(dlg.text.length, dlg.shown + dt * 38); txtEl.textContent = dlg.text.slice(0, Math.floor(dlg.shown)); }
   for (const it of MMZ.items) if (it.pop > 0) { it.pop = Math.max(0, it.pop - dt * 2.2); it.gF.scale.setScalar(1 + Math.sin(it.pop * Math.PI) * .18); }
   updateMmz(dt); updateHints();

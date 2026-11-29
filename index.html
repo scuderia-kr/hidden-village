@@ -1,4 +1,7 @@
+<!doctype html>
+<html lang="ko">
 <meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>히든 빌리지</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -99,6 +102,7 @@ html,body{height:100%;margin:0;overflow:hidden;background:var(--sky-top);color:v
   #dialog{bottom:calc(160px + env(safe-area-inset-bottom,0px))}
 }
 @media (max-width:520px){.card .title{font-size:19px}.hud button{font-size:13px;padding:7px 11px}}
+@media (max-width:520px){.hud.tr{flex-wrap:wrap;justify-content:flex-end;max-width:52vw;gap:6px}#btnInspect{display:none}.hud.tl .card{max-width:42vw}}
 </style>
 
 <div id="sky"><div id="stars"></div><div id="moon"></div></div>

@@ -98,7 +98,7 @@ html,body{height:100%;margin:0;overflow:hidden;background:var(--sky-top);color:v
     width:116px;height:116px;border-radius:50%;background:rgba(255,246,234,.35);border:2px solid rgba(255,246,234,.8);touch-action:none}
   #knob{position:absolute;left:50%;top:50%;width:50px;height:50px;margin:-25px 0 0 -25px;border-radius:50%;background:var(--paper);box-shadow:0 3px 0 var(--shade)}
   #act{display:block;position:fixed;z-index:5;right:max(26px,env(safe-area-inset-right,0px));bottom:calc(40px + env(safe-area-inset-bottom,0px));
-    width:78px;height:78px;border-radius:50%;border:3px solid #fff;background:#6b4a3a;color:#fff;font-family:var(--display);font-size:16px;box-shadow:0 4px 0 var(--shade)}
+    width:78px;height:78px;border-radius:50%;border:3px solid #fff;background:#6b4a3a;color:#fff;font-family:var(--display);font-size:16px;line-height:1.15;box-shadow:0 4px 0 var(--shade)}
   #dialog{bottom:calc(160px + env(safe-area-inset-bottom,0px))}
 }
 @media (max-width:520px){.card .title{font-size:19px}.hud button{font-size:13px;padding:7px 11px}}
@@ -144,7 +144,7 @@ html,body{height:100%;margin:0;overflow:hidden;background:var(--sky-top);color:v
 </div>
 <div id="fade"></div>
 <div id="stick"><div id="knob"></div></div>
-<button id="act" type="button" aria-label="말 걸기 또는 인사">인사</button>
+<button id="act" type="button" aria-label="확인하기: 들어가기, 살펴보기, 말풍선 넘기기">확인<br>하기</button>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
@@ -1199,7 +1199,7 @@ function showPage() { dlg.text = dlg.pages[dlg.i]; dlg.shown = 0; whoEl.textCont
 function say(who, text, onClose) { dlg.open = true; dlg.pages = Array.isArray(text) ? text : [text]; dlg.i = 0; dlg.who = who; dlg.onClose = onClose || null; showPage(); dlgEl.hidden = false; target = null; }
 function closeDialog() { dlg.open = false; dlgEl.hidden = true; const f = dlg.onClose; dlg.onClose = null; if (f) f(); }
 dlgEl.addEventListener('click', () => action());
-let current = null;
+let current = null, pushT = 0;
 function action() {
   if (rep.open || edit.on) return;
   if (dlg.open) { if (dlg.shown < dlg.text.length) dlg.shown = dlg.text.length; else if (dlg.i < dlg.pages.length - 1) { dlg.i++; showPage(); } else closeDialog(); return; }
@@ -1264,6 +1264,8 @@ function update(dt) {
   // nearest interactable
   current = null; let bd = 1e9;
   if (!dlg.open && !fade.on && !rep.open && !edit.on) for (const it of (room ? room.its : interacts)) { let d = Math.hypot(P.x - it.x, P.z - it.z); if (it.alt) { const d2 = Math.hypot(P.x - it.alt.x, P.z - it.alt.z); if (d2 < it.alt.r) d = Math.min(d, d2 * it.r / it.alt.r); } if (d < it.r && d < bd) { bd = d; current = it; } }
+  // at a door, pushing toward the building walks in (no button needed)
+  if (current && current.enter && P.moving && !room) { const st = sites.find(q => !q.prop && q.its.some(k => k.e === current)); const dx = st ? st.x - P.x : 0, dz = st ? st.z - P.z : 0, dd = Math.hypot(dx, dz) || 1; pushT = st && (mx * dx + mz * dz) / dd > .6 ? pushT + dt : 0; if (pushT > .22) { pushT = 0; enterRoom(current.enter); } } else pushT = 0;
   if (dlg.open && dlg.shown < dlg.text.length) { dlg.shown = Math.min(dlg.text.length, dlg.shown + dt * 38); txtEl.textContent = dlg.text.slice(0, Math.floor(dlg.shown)); }
   for (const it of MMZ.items) if (it.pop > 0) { it.pop = Math.max(0, it.pop - dt * 2.2); it.gF.scale.setScalar(1 + Math.sin(it.pop * Math.PI) * .18); }
   updateMmz(dt); updateHints();

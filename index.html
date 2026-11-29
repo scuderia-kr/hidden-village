@@ -3,6 +3,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gaegu:wght@400;700&family=Jua&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-dynamic-subset.min.css">
 <style>
 /* Layout: a full-screen 3D stage with a moonlit sky behind it; small paper cards float at the corners. Night look by design, with a day toggle. */
 :root{
@@ -747,8 +748,8 @@ const MMZ = { fixed: 0, total: 3, done: false, intro: true, outro: true, items: 
 function fixItem(item) { if (item.fixed) return; item.fixed = true; item.gB.visible = false; item.gF.visible = true; item.pop = 1; MMZ.fixed++; if (MMZ.fixed === MMZ.total) { MMZ.done = true; shabby.visible = false; } }
 function textTex(lines, o) {
   o = o || {}; const c = document.createElement('canvas'); c.width = o.w || 512; c.height = o.h || 256; const tex = new T.CanvasTexture(c); tex.encoding = T.sRGBEncoding;
-  const draw = () => { const g = c.getContext('2d'); g.fillStyle = o.bg || '#e8c497'; g.fillRect(0, 0, c.width, c.height); g.fillStyle = o.fg || '#5a3a26'; g.textAlign = 'center'; g.textBaseline = 'middle'; const fs = o.size || 110; g.font = fs + 'px Jua, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif'; const lh = fs * 1.15, y0 = c.height / 2 - lh * (lines.length - 1) / 2; lines.forEach((t, i) => g.fillText(t, c.width / 2, y0 + i * lh)); tex.needsUpdate = true; };
-  draw(); if (document.fonts && document.fonts.load) document.fonts.load('40px Jua').then(draw).catch(() => {});
+  const draw = () => { const g = c.getContext('2d'); g.fillStyle = o.bg || '#e8c497'; g.fillRect(0, 0, c.width, c.height); g.fillStyle = o.fg || '#5a3a26'; g.textAlign = 'center'; g.textBaseline = 'middle'; const fs = o.size || 110; g.font = '800 ' + fs + 'px Pretendard, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif'; const lh = fs * 1.15, y0 = c.height / 2 - lh * (lines.length - 1) / 2; lines.forEach((t, i) => g.fillText(t, c.width / 2, y0 + i * lh)); tex.needsUpdate = true; };
+  draw(); if (document.fonts && document.fonts.load) document.fonts.load('800 40px Pretendard', lines.join('')).then(draw).catch(() => {});
   return tex;
 }
 const texMat = (lines, o) => new T.MeshStandardMaterial({ map: textTex(lines, o), roughness: 1 });

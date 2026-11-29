@@ -165,11 +165,13 @@ renderer.outputEncoding = T.sRGBEncoding;
 renderer.shadowMap.enabled = true; renderer.shadowMap.type = T.PCFSoftShadowMap;
 const scene = new T.Scene();
 const camera = new T.OrthographicCamera(-10, 10, 7, -7, .1, 120);
-const SITE = { locked: true, editable: false, ga: '' };
-// Google Analytics 4: only when a measurement ID was baked in by the GitHub build. Counts visits and what people open.
+const SITE = { locked: true, editable: false, ga: 'GTM-WJSF6NZ8' };
+// Analytics, only when an ID was baked in by the GitHub build: a GA4 measurement ID (G-…) or a Tag Manager container (GTM-…).
 window.dataLayer = window.dataLayer || []; function gtag() { dataLayer.push(arguments); }
-if (/^G-[A-Z0-9]+$/.test(SITE.ga)) { const sc = document.createElement('script'); sc.async = true; sc.src = 'https://www.googletagmanager.com/gtag/js?id=' + SITE.ga; document.head.appendChild(sc); gtag('js', new Date()); gtag('config', SITE.ga); }
-function track(name, params) { if (SITE.ga) try { gtag('event', name, params || {}); } catch (e) {} }
+const GA_ON = /^G-[A-Z0-9]+$/.test(SITE.ga), GTM_ON = /^GTM-[A-Z0-9]+$/.test(SITE.ga);
+if (GA_ON) { const sc = document.createElement('script'); sc.async = true; sc.src = 'https://www.googletagmanager.com/gtag/js?id=' + SITE.ga; document.head.appendChild(sc); gtag('js', new Date()); gtag('config', SITE.ga); }
+else if (GTM_ON) { dataLayer.push({ 'gtm.start': Date.now(), event: 'gtm.js' }); const sc = document.createElement('script'); sc.async = true; sc.src = 'https://www.googletagmanager.com/gtm.js?id=' + SITE.ga; document.head.appendChild(sc); }
+function track(name, params) { try { if (GA_ON) gtag('event', name, params || {}); else if (GTM_ON) dataLayer.push(Object.assign({ event: name }, params || {})); } catch (e) {} }
 const CAM_OFF = new T.Vector3(4.5, 9.2, 16);
 let viewH = 7.2, zoom = 1;
 let editWide = 1;

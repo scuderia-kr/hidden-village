@@ -943,7 +943,7 @@ addEventListener('keydown', e => {
   if (rep.open) { repKey(e); return; }
   if (edit.on) { editKey(e); return; }
   if (e.target.tagName === 'BUTTON' && (e.code === 'Space' || e.code === 'Enter')) return;
-  const k = KEYMAP[e.code]; if (k) { keys[k] = true; target = null; e.preventDefault(); if (dlg.open) closeDialog(); }
+  const k = KEYMAP[e.code]; if (k) { keys[k] = true; target = null; e.preventDefault(); }
   if (e.key === 'Shift') keys.run = true;
   if (e.code === 'Space' || e.code === 'Enter' || e.code === 'KeyE') { e.preventDefault(); if (!e.repeat) action(); }
 });
@@ -952,7 +952,7 @@ addEventListener('blur', () => { for (const k in keys) keys[k] = false; });
 addEventListener('wheel', e => { zoom = clamp(zoom * (e.deltaY > 0 ? .92 : 1.08), .8, 1.9); resize(); }, { passive: true });
 const stick = document.getElementById('stick'), knob = document.getElementById('knob'); let stickId = null;
 function stickMove(e) { const r = stick.getBoundingClientRect(); let dx = e.clientX - (r.left + r.width / 2), dy = e.clientY - (r.top + r.height / 2); const m = Math.hypot(dx, dy), max = r.width / 2 - 8; if (m > max) { dx = dx / m * max; dy = dy / m * max; } knob.style.transform = `translate(${dx}px,${dy}px)`; joy = { x: dx / max, y: dy / max, on: true }; }
-stick.addEventListener('pointerdown', e => { stickId = e.pointerId; stick.setPointerCapture(e.pointerId); target = null; if (dlg.open) closeDialog(); stickMove(e); e.preventDefault(); });
+stick.addEventListener('pointerdown', e => { stickId = e.pointerId; stick.setPointerCapture(e.pointerId); target = null; stickMove(e); e.preventDefault(); });
 stick.addEventListener('pointermove', e => { if (e.pointerId === stickId) stickMove(e); });
 const stickEnd = e => { if (e.pointerId !== stickId) return; stickId = null; joy = { x: 0, y: 0, on: false }; knob.style.transform = ''; };
 stick.addEventListener('pointerup', stickEnd); stick.addEventListener('pointercancel', stickEnd);
@@ -962,7 +962,7 @@ const ray = new T.Raycaster(), ndc = new T.Vector2(), plane = new T.Plane(new T.
 canvas.addEventListener('pointerdown', e => {
   if (rep.open) return;
   if (edit.on) { editDown(e); return; }
-  if (dlg.open) { closeDialog(); return; }
+  if (dlg.open) { action(); return; } // a tap on the scene turns the page; the bubble never closes early
   ndc.set(e.clientX / innerWidth * 2 - 1, -(e.clientY / innerHeight) * 2 + 1); ray.setFromCamera(ndc, camera);
   plane.constant = -P.y; if (!ray.ray.intersectPlane(plane, hit)) return;
   if (current && Math.hypot(current.x - hit.x, current.z - hit.z) < 1.3) { action(); return; }
